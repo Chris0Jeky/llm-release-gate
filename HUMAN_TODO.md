@@ -5,6 +5,14 @@ identity, spending, or a material product choice). Agents may check an item off 
 completion is directly verified; never infer a human decision. The current release stage is
 in [ORCHESTRATOR.md](ORCHESTRATOR.md).
 
+## Owner inbox
+
+Generated from the agent-hq decision inbox, the only source for these items. Answer in the estate cockpit or in chat; agents regenerate the list with `py -3 scripts/decisions.py render --write <this file> --repo <id>` in agent-hq, never by hand.
+
+<!-- owner-inbox:begin (generated from agent-hq decisions; do not edit) -->
+No open owner decisions in the agent-hq inbox for this repository.
+<!-- owner-inbox:end -->
+
 ## q-1 — Published Action reference — DECIDED 2026-08-02
 
 Owner decision: publish the Action from the renamed public repository as
