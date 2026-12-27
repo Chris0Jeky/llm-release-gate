@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Fixed: finite token counts and rates whose item cost is too large to represent
+  now record a pricing error with a null cost, so the evidence bundle is still
+  written and verifiable. Previously the run ended in an internal error with no
+  bundle.
+
 - Fixed: extraction adapter v4 rejects duplicate JSON object keys at every depth
   as output parse errors, preventing field-match and schema checks from passing
   after earlier values were silently discarded. Valid extraction report hashes
