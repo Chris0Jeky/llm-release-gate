@@ -21,6 +21,9 @@ wording and answered-item aggregate scope.
 If a failure occurs after a provider response, `tokens.total` and `cost.total_usd`
 are unavailable with an explicit reason. The known per-item measurements remain
 inspectable; they are not silently discarded or presented as a complete total.
+This includes finite token counts and rates whose product or combined item cost
+is too large to represent: the item has a pricing error and a null cost, and the
+bundle can still be written and verified.
 Quality and latency aggregates retain their successful-item population. A
 pre-request failure cannot inherit another item's measurements.
 
