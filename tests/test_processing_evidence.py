@@ -174,3 +174,33 @@ def test_ordinary_provider_failure_keeps_existing_identity_and_sample_scope(mini
     assert 'error_stage' not in report['items'][1]['candidate']
     assert report['metrics']['tokens.total']['candidate']['value'] == 225
     assert any('1/3 provider errors' in notice for notice in report['gate']['notices'])
+
+
+@pytest.mark.parametrize("prompt,completion", [
+    (2_000_000, 0),          # One weighted term overflows.
+    (1_000_000, 1_000_000),  # Two finite weighted terms overflow only when added.
+])
+def test_unrepresentable_item_cost_keeps_a_verifiable_blocked_bundle(
+    mini_gate, prompt, completion
+):
+    responses = {key: dict(value) for key, value in GOOD_RESPONSE.items()}
+    responses["r2"].update(prompt_tokens=prompt, completion_tokens=completion)
+    paths = mini_gate(
+        candidate_responses=responses,
+        pricing={"version": "1", "currency": "USD", "models": {
+            "m-base": {"input_per_mtok": 0, "output_per_mtok": 0},
+            "m-cand": {"input_per_mtok": 1e308, "output_per_mtok": 1e308},
+        }},
+        thresholds={"rules": [
+            {"metric": "errors.error_rate", "max_value": 1},
+            {"metric": "cost.total_usd", "max_value": 1e308},
+        ]},
+    )
+    assert cli.main(gate_argv(paths)) == 1
+    assert cli.main(["verify", "--bundle", paths["out"], "--json"]) == 0
+    report = json.loads((Path(paths["out"]) / "report.json").read_text(encoding="utf-8"))
+    failed = report["items"][1]["candidate"]
+    assert failed["error_stage"] == "pricing"
+    assert (failed["prompt_tokens"], failed["completion_tokens"]) == (prompt, completion)
+    assert failed["cost_usd"] is None
+    assert report["metrics"]["cost.total_usd"]["candidate"]["available"] is False

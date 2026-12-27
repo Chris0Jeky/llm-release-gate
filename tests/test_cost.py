@@ -177,3 +177,15 @@ def test_partial_tokens_not_summed():
     full_cost = full_agg["cost.total_usd"]
     assert full_cost["available"] is True
     assert full_cost["value"] == pytest.approx(0.01 + 0.02 + 0.03)
+
+
+def test_largest_finite_item_cost_still_has_a_value():
+    import sys
+
+    pricing = PricingTable(
+        version="test", currency="USD",
+        models={"m": {"input_per_mtok": sys.float_info.max, "output_per_mtok": 0}},
+        path="pricing.json", sha256="sha256:test",
+    )
+    result = ProviderResult(text="", model="m", prompt_tokens=1_000_000, completion_tokens=0)
+    assert item_cost_usd(result, pricing) == (sys.float_info.max, None)
