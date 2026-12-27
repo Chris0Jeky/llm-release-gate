@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Fixed: finite token counts and rates whose item cost is too large to represent
+  now record a pricing error with a null cost, so the evidence bundle is still
+  written and verifiable. Previously `gate` ended in an internal error (exit 2)
+  with no bundle; it now follows the error and cost rules like any other pricing
+  failure. `run` wrote a non-JSON `Infinity`; it now writes null, and
+  `run --fail-on-errors` exits 2 for such items.
+
 - Fixed: extraction adapter v4 rejects duplicate JSON object keys at every depth
   as output parse errors, preventing field-match and schema checks from passing
   after earlier values were silently discarded. Valid extraction report hashes

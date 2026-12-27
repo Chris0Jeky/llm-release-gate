@@ -9,6 +9,7 @@ with the reason instead.
 
 from __future__ import annotations
 
+import math
 from typing import Optional
 
 from .loading import PricingTable
@@ -42,4 +43,9 @@ def item_cost_usd(
         prompt_tokens / 1_000_000 * rates["input_per_mtok"]
         + completion_tokens / 1_000_000 * rates["output_per_mtok"]
     )
+    # Float multiplication/addition can return infinity without raising. Use
+    # the same pricing-failure path as an overflowing integer conversion,
+    # before an unrepresentable value enters an item record.
+    if not math.isfinite(cost):
+        raise OverflowError("computed item cost is not representable as finite USD")
     return cost, None
